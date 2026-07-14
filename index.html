@@ -8,7 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Closet Ledger">
 <meta name="theme-color" content="#EFEEE7">
-<link rel="manifest" href='data:application/manifest+json,{"name":"The Closet Ledger","short_name":"Closet Ledger","display":"standalone","start_url":".","background_color":"%23EFEEE7","theme_color":"%23EFEEE7"}'>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>The Closet Ledger</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -870,6 +871,12 @@ function openCreateLookModal(){
 }
 
 loadData();
+
+if("serviceWorker" in navigator){
+  window.addEventListener("load", ()=>{
+    navigator.serviceWorker.register("sw.js").catch(()=>{});
+  });
+}
 </script>
 </body>
 </html>
