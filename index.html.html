@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Closet Ledger">
+<meta name="theme-color" content="#EFEEE7">
+<link rel="manifest" href='data:application/manifest+json,{"name":"The Closet Ledger","short_name":"Closet Ledger","display":"standalone","start_url":".","background_color":"%23EFEEE7","theme_color":"%23EFEEE7"}'>
+<title>The Closet Ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;0,600;1,500&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#EFEEE7;
+    --surface:#FFFFFF;
+    --ink:#262420;
+    --ink-soft:#5C5850;
+    --teal:#1F4B4A;
+    --teal-deep:#153534;
+    --gold:#B98A2E;
+    --rose:#A94B3D;
+    --line:#D9D4C7;
+    --card-line:#E4E0D4;
+    --font-display:'Fraunces', serif;
+    --font-body:'Inter', sans-serif;
+    --font-tag:'Space Mono', monospace;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{ height:100%; overscroll-behavior-y:none; }
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--font-body);
+    -webkit-font-smoothing:antialiased;
+  }
+  .app{ max-width:960px; margin:0 auto; padding:calc(env(safe-area-inset-top,0px) + 20px) 20px calc(env(safe-area-inset-bottom,0px) + 110px); }
+
+  .masthead{
+    display:flex; align-items:flex-end; justify-content:space-between;
+    border-bottom:2px solid var(--ink); padding-bottom:16px; margin-bottom:22px;
+    flex-wrap:wrap; gap:12px;
+  }
+  .masthead h1{
+    font-family:var(--font-display); font-weight:600; font-style:italic;
+    font-size:28px; margin:0; letter-spacing:-0.01em;
+  }
+  .masthead .sub{
+    font-family:var(--font-tag); font-size:10.5px; letter-spacing:0.07em;
+    text-transform:uppercase; color:var(--ink-soft); margin-top:4px;
+  }
+  .count-pill{
+    font-family:var(--font-tag); font-size:10.5px; letter-spacing:0.04em;
+    color:var(--teal-deep); background:#E1E9E4; border:1px solid var(--teal);
+    padding:5px 10px; border-radius:20px; white-space:nowrap;
+  }
+
+  .tabs{ display:flex; gap:6px; margin-bottom:20px; }
+  .tab{
+    font-family:var(--font-tag); font-size:11.5px; letter-spacing:0.05em;
+    text-transform:uppercase; padding:9px 14px; border-radius:6px;
+    border:1px solid var(--line); background:transparent; color:var(--ink-soft);
+    cursor:pointer; transition:all .15s ease; flex:1;
+  }
+  .tab.active{ background:var(--ink); color:#FBF9F3; border-color:var(--ink); }
+  .tab:hover:not(.active){ border-color:var(--ink-soft); color:var(--ink); }
+
+  .filters{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; align-items:center; }
+  .filters .filter-label{ font-family:var(--font-tag); font-size:9.5px; letter-spacing:0.06em; text-transform:uppercase; color:var(--ink-soft); margin-right:2px; }
+  .chip{
+    font-family:var(--font-tag); font-size:10.5px; letter-spacing:0.04em;
+    padding:6px 12px; border-radius:14px; border:1px solid var(--line);
+    background:var(--surface); color:var(--ink-soft); cursor:pointer;
+    display:inline-flex; align-items:center; gap:6px;
+  }
+  .chip.active{ background:var(--gold); border-color:var(--gold); color:#3A2A08; }
+  .chip.style-chip.active{ background:var(--teal); border-color:var(--teal); color:#fff; }
+  .swatch-dot{ width:10px; height:10px; border-radius:50%; border:1px solid rgba(0,0,0,0.15); flex:none; }
+
+  .sort-row{ display:flex; align-items:center; gap:8px; margin-bottom:18px; }
+  .sort-row label{ font-family:var(--font-tag); font-size:9.5px; letter-spacing:0.06em; text-transform:uppercase; color:var(--ink-soft); }
+  .sort-row select{
+    font-family:var(--font-body); font-size:12.5px; padding:6px 10px; border-radius:7px;
+    border:1px solid var(--line); background:var(--surface); color:var(--ink);
+  }
+
+  .empty{
+    font-family:var(--font-display); font-style:italic; font-size:18px;
+    color:var(--ink-soft); text-align:center; padding:60px 20px;
+    border:1px dashed var(--line); border-radius:12px; background:var(--surface);
+  }
+  .empty span{ display:block; font-family:var(--font-body); font-style:normal;
+    font-size:13px; margin-top:8px; color:var(--ink-soft); }
+
+  .color-group-header{
+    font-family:var(--font-tag); font-size:11px; letter-spacing:0.06em; text-transform:uppercase;
+    color:var(--ink-soft); display:flex; align-items:center; gap:8px; margin:20px 0 10px;
+  }
+  .color-group-header:first-child{ margin-top:0; }
+
+  .grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:16px 14px; }
+
+  .tag-card{
+    background:var(--surface); border:1px solid var(--card-line); border-radius:10px;
+    padding:12px 12px 14px; position:relative; box-shadow:0 1px 0 rgba(0,0,0,0.03);
+  }
+  .tag-hole{
+    width:12px; height:12px; border-radius:50%; background:var(--bg);
+    border:1.5px solid var(--line); position:absolute; top:-6px; left:14px;
+  }
+  .tag-photo{
+    width:100%; aspect-ratio:3/4; object-fit:cover; border-radius:6px;
+    background:var(--bg); display:block; margin-bottom:10px;
+  }
+  .tag-name{ font-family:var(--font-display); font-size:15.5px; font-weight:500; margin:0 0 3px; }
+  .tag-meta{ display:flex; align-items:center; gap:6px; }
+  .tag-cat{
+    font-family:var(--font-tag); font-size:10px; letter-spacing:0.06em;
+    text-transform:uppercase; color:var(--teal-deep);
+  }
+  .tag-styles{ font-size:10.5px; color:var(--ink-soft); margin-top:4px; }
+  .tag-del{
+    position:absolute; top:8px; right:8px; width:24px; height:24px; border-radius:50%;
+    border:1px solid var(--card-line); background:var(--surface); color:var(--ink-soft);
+    cursor:pointer; font-size:13px; line-height:1; display:flex; align-items:center; justify-content:center;
+  }
+  .tag-del:hover{ border-color:var(--rose); color:var(--rose); }
+
+  .look-card{
+    background:var(--surface); border:1px solid var(--card-line); border-radius:12px;
+    padding:16px; margin-bottom:16px;
+  }
+  .look-head{ display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px; gap:10px; }
+  .look-name{ font-family:var(--font-display); font-size:18px; font-weight:500; margin:0; }
+  .occasion-badge{
+    font-family:var(--font-tag); font-size:10px; letter-spacing:0.06em; text-transform:uppercase;
+    padding:4px 10px; border-radius:12px; white-space:nowrap;
+  }
+  .occ-everyday{ background:#E1E9E4; color:var(--teal-deep); }
+  .occ-special{ background:#F3E3DD; color:var(--rose); }
+  .occ-work{ background:#EFE7D6; color:#6B4F14; }
+  .occ-other{ background:#EAE8E1; color:var(--ink-soft); }
+  .look-strip{ display:flex; gap:8px; flex-wrap:wrap; }
+  .look-thumb{
+    width:60px; height:76px; object-fit:cover; border-radius:6px; border:1px solid var(--card-line);
+  }
+  .look-thumb-name{ font-size:9.5px; text-align:center; margin-top:3px; color:var(--ink-soft); width:60px; }
+
+  .fab{
+    position:fixed; bottom:calc(env(safe-area-inset-bottom,0px) + 22px); right:22px; width:56px; height:56px; border-radius:50%;
+    background:var(--ink); color:#FBF9F3; border:none; font-size:26px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; box-shadow:0 4px 14px rgba(0,0,0,0.22); z-index:20;
+  }
+  .fab:hover{ background:var(--teal-deep); }
+
+  .overlay{
+    position:fixed; inset:0; background:rgba(38,36,32,0.5); display:flex;
+    align-items:center; justify-content:center; padding:20px; z-index:50;
+  }
+  .modal{
+    background:var(--surface); border-radius:14px; padding:24px; width:100%; max-width:420px;
+    max-height:86vh; overflow-y:auto;
+  }
+  .modal h2{ font-family:var(--font-display); font-weight:500; font-size:20px; margin:0 0 4px; }
+  .modal .hint{ font-size:12.5px; color:var(--ink-soft); margin:0 0 18px; }
+  .field{ margin-bottom:14px; }
+  .field label{ display:block; font-family:var(--font-tag); font-size:10.5px; letter-spacing:0.05em;
+    text-transform:uppercase; color:var(--ink-soft); margin-bottom:6px; }
+  .field input[type=text], .field select{
+    width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:7px;
+    font-family:var(--font-body); font-size:14px; background:var(--bg); color:var(--ink);
+  }
+  .color-select-row{ display:flex; align-items:center; gap:8px; }
+  .color-select-row .swatch-dot{ width:22px; height:22px; }
+  .photo-drop{
+    border:1.5px dashed var(--line); border-radius:10px; padding:18px; text-align:center;
+    cursor:pointer; background:var(--bg); margin-bottom:14px;
+  }
+  .photo-drop img{ max-width:100%; max-height:180px; border-radius:8px; display:block; margin:0 auto; }
+  .photo-drop .cta{ font-size:13px; color:var(--ink-soft); }
+  .modal-actions{ display:flex; gap:10px; margin-top:18px; }
+  .btn{
+    flex:1; padding:11px; border-radius:8px; border:1px solid var(--line);
+    font-family:var(--font-body); font-size:13.5px; font-weight:500; cursor:pointer; background:var(--surface);
+  }
+  .btn.primary{ background:var(--ink); color:#FBF9F3; border-color:var(--ink); }
+  .btn.primary:disabled{ opacity:0.4; cursor:not-allowed; }
+  .item-picker{
+    display:grid; grid-template-columns:repeat(auto-fill, minmax(84px,1fr)); gap:10px; margin-bottom:6px;
+  }
+  .pick-item{
+    border:1.5px solid var(--line); border-radius:8px; padding:5px; cursor:pointer; text-align:center;
+    position:relative;
+  }
+  .pick-item.picked{ border-color:var(--teal); background:#EAF2EE; }
+  .pick-item img{ width:100%; aspect-ratio:3/4; object-fit:cover; border-radius:5px; }
+  .pick-item .n{ font-size:10px; margin-top:4px; color:var(--ink-soft); }
+  .loader{ text-align:center; padding:60px; color:var(--ink-soft); font-family:var(--font-display); font-style:italic; }
+  .style-chip-grid{ display:flex; gap:8px; flex-wrap:wrap; }
+
+  .suggest-intro{ font-size:13.5px; color:var(--ink-soft); margin-bottom:16px; line-height:1.5; }
+  .suggest-btn-row{ display:flex; gap:10px; margin:18px 0 22px; }
+  .suggest-slots{ display:grid; grid-template-columns:repeat(auto-fill, minmax(140px,1fr)); gap:16px; margin-bottom:20px; }
+  .slot-card{
+    background:var(--surface); border:1px solid var(--card-line); border-radius:10px; padding:10px; position:relative;
+  }
+  .slot-label{ font-family:var(--font-tag); font-size:9.5px; letter-spacing:0.06em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:6px; }
+  .slot-photo{ width:100%; aspect-ratio:3/4; object-fit:cover; border-radius:6px; margin-bottom:6px; background:var(--bg); }
+  .slot-name{ font-family:var(--font-display); font-size:14px; }
+  .slot-shuffle{
+    width:28px; height:28px; border-radius:50%; border:1px solid var(--card-line); background:var(--bg);
+    position:absolute; top:8px; right:8px; cursor:pointer; font-size:13px; display:flex; align-items:center; justify-content:center;
+  }
+  .save-suggestion{ background:var(--surface); border:1px solid var(--card-line); border-radius:12px; padding:18px; }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="masthead">
+    <div>
+      <h1>The Closet Ledger</h1>
+      <div class="sub">Every piece, catalogued. Every look, considered.</div>
+    </div>
+    <div class="count-pill" id="countPill">0 pieces</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="closet">Closet</button>
+    <button class="tab" data-tab="looks">Looks</button>
+    <button class="tab" data-tab="suggest">Suggest</button>
+  </div>
+
+  <div id="content"><div class="loader">Opening the wardrobe…</div></div>
+</div>
+
+<button class="fab" id="fab" title="Add">+</button>
+
+<div id="modalRoot"></div>
+
+<script>
+const CATEGORIES = ["Tops","Bottoms","Outerwear","Dresses","Shoes","Accessories","Other"];
+const OCCASIONS = [
+  {key:"everyday", label:"Everyday", cls:"occ-everyday"},
+  {key:"work", label:"Work", cls:"occ-work"},
+  {key:"special", label:"Special occasion", cls:"occ-special"},
+  {key:"other", label:"Other", cls:"occ-other"}
+];
+const COLORS = [
+  {name:"Black", hex:"#1B1A18"},
+  {name:"White", hex:"#F5F4EF"},
+  {name:"Grey", hex:"#9C9890"},
+  {name:"Navy", hex:"#1F2A44"},
+  {name:"Blue", hex:"#3B6FA0"},
+  {name:"Brown", hex:"#6B4A32"},
+  {name:"Beige", hex:"#D8C7A6"},
+  {name:"Green", hex:"#4B6B4E"},
+  {name:"Red", hex:"#A23B32"},
+  {name:"Pink", hex:"#D98A9E"},
+  {name:"Yellow", hex:"#D9B44A"},
+  {name:"Orange", hex:"#C67A3D"},
+  {name:"Purple", hex:"#7A5C8E"},
+  {name:"Multicolor", hex:"#B98A2E"}
+];
+const STYLES = ["Elegant","Casual","Office","Beach","Evening","Sport"];
+const STYLE_TO_OCCASION = {
+  Elegant:"special", Casual:"everyday", Office:"work", Beach:"other", Evening:"special", Sport:"other", Any:"everyday"
+};
+
+let data = { items: [], outfits: [] };
+let activeTab = "closet";
+let activeCategoryFilter = "All";
+let activeColorFilter = "All";
+let sortMode = "recent";
+let pendingPhoto = null;
+let pendingStyles = [];
+let outfitPicks = [];
+let suggestion = null;
+let suggestStyle = "Any";
+
+const STORAGE_KEY = "wardrobe:data";
+
+function colorOf(name){ return COLORS.find(c=>c.name===name) || {name:"Uncolored", hex:"#CFCBBE"}; }
+
+async function loadData(){
+  try{
+    const res = await window.storage.get(STORAGE_KEY, false);
+    if(res && res.value){
+      data = JSON.parse(res.value);
+      if(!data.items) data.items = [];
+      if(!data.outfits) data.outfits = [];
+      data.items.forEach(i=>{ if(!i.styles) i.styles = []; if(!i.color) i.color = "Uncolored"; });
+    }
+  }catch(e){
+    data = { items: [], outfits: [] };
+  }
+  render();
+}
+
+async function saveData(){
+  try{
+    const result = await window.storage.set(STORAGE_KEY, JSON.stringify(data), false);
+    if(!result){ console.error("Storage set returned null"); }
+  }catch(e){
+    console.error("Storage error", e);
+  }
+}
+
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+function resizeImage(file, maxDim, quality){
+  return new Promise((resolve, reject)=>{
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      const img = new Image();
+      img.onload = ()=>{
+        let w = img.width, h = img.height;
+        if(w > h){ if(w > maxDim){ h = Math.round(h*maxDim/w); w = maxDim; } }
+        else { if(h > maxDim){ w = Math.round(w*maxDim/h); h = maxDim; } }
+        const canvas = document.createElement("canvas");
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#EFEEE7";
+        ctx.fillRect(0,0,w,h);
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.onerror = reject;
+      img.src = reader.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function render(){
+  document.getElementById("countPill").textContent =
+    data.items.length + (data.items.length===1 ? " piece" : " pieces") +
+    " · " + data.outfits.length + (data.outfits.length===1 ? " look" : " looks");
+
+  document.querySelectorAll(".tab").forEach(t=>{
+    t.classList.toggle("active", t.dataset.tab === activeTab);
+  });
+  document.getElementById("fab").style.display = activeTab === "suggest" ? "none" : "flex";
+
+  const content = document.getElementById("content");
+  content.innerHTML = "";
+
+  if(activeTab === "closet"){
+    renderCloset(content);
+  } else if(activeTab === "looks"){
+    renderLooks(content);
+  } else {
+    renderSuggest(content);
+  }
+}
+
+function renderCloset(content){
+  const catBar = document.createElement("div");
+  catBar.className = "filters";
+  catBar.innerHTML = `<span class="filter-label">Category</span>`;
+  ["All", ...CATEGORIES].forEach(cat=>{
+    const chip = document.createElement("button");
+    chip.className = "chip" + (activeCategoryFilter===cat ? " active" : "");
+    chip.textContent = cat;
+    chip.onclick = ()=>{ activeCategoryFilter = cat; render(); };
+    catBar.appendChild(chip);
+  });
+  content.appendChild(catBar);
+
+  const colorBar = document.createElement("div");
+  colorBar.className = "filters";
+  colorBar.innerHTML = `<span class="filter-label">Color</span>`;
+  const allChip = document.createElement("button");
+  allChip.className = "chip" + (activeColorFilter==="All" ? " active" : "");
+  allChip.textContent = "All";
+  allChip.onclick = ()=>{ activeColorFilter = "All"; render(); };
+  colorBar.appendChild(allChip);
+  COLORS.forEach(c=>{
+    const chip = document.createElement("button");
+    chip.className = "chip" + (activeColorFilter===c.name ? " active" : "");
+    chip.innerHTML = `<span class="swatch-dot" style="background:${c.hex}"></span>${c.name}`;
+    chip.onclick = ()=>{ activeColorFilter = c.name; render(); };
+    colorBar.appendChild(chip);
+  });
+  content.appendChild(colorBar);
+
+  const sortRow = document.createElement("div");
+  sortRow.className = "sort-row";
+  sortRow.innerHTML = `
+    <label>Sort</label>
+    <select id="sortSelect">
+      <option value="recent">Newest first</option>
+      <option value="color">By color</option>
+      <option value="name">By name</option>
+    </select>
+  `;
+  content.appendChild(sortRow);
+  sortRow.querySelector("#sortSelect").value = sortMode;
+  sortRow.querySelector("#sortSelect").onchange = (e)=>{ sortMode = e.target.value; render(); };
+
+  let items = data.items.filter(i =>
+    (activeCategoryFilter==="All" || i.category===activeCategoryFilter) &&
+    (activeColorFilter==="All" || i.color===activeColorFilter)
+  );
+
+  if(items.length === 0){
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.innerHTML = data.items.length===0
+      ? "Your closet is waiting.<span>Tap the + button to photograph your first piece.</span>"
+      : "Nothing matches these filters yet.<span>Try a different category or color.</span>";
+    content.appendChild(empty);
+    return;
+  }
+
+  if(sortMode === "color"){
+    const groups = {};
+    items.forEach(i=>{ (groups[i.color] = groups[i.color] || []).push(i); });
+    const orderedColors = COLORS.map(c=>c.name).filter(n=>groups[n]);
+    if(groups["Uncolored"]) orderedColors.push("Uncolored");
+    orderedColors.forEach(colorName=>{
+      const header = document.createElement("div");
+      header.className = "color-group-header";
+      header.innerHTML = `<span class="swatch-dot" style="background:${colorOf(colorName).hex}"></span>${colorName}`;
+      content.appendChild(header);
+      const grid = document.createElement("div");
+      grid.className = "grid";
+      groups[colorName].slice().reverse().forEach(item=> grid.appendChild(buildTagCard(item)));
+      content.appendChild(grid);
+    });
+    return;
+  }
+
+  if(sortMode === "name"){
+    items = items.slice().sort((a,b)=> a.name.localeCompare(b.name));
+  } else {
+    items = items.slice().reverse();
+  }
+
+  const grid = document.createElement("div");
+  grid.className = "grid";
+  items.forEach(item=> grid.appendChild(buildTagCard(item)));
+  content.appendChild(grid);
+}
+
+function buildTagCard(item){
+  const card = document.createElement("div");
+  card.className = "tag-card";
+  const c = colorOf(item.color);
+  card.innerHTML = `
+    <div class="tag-hole"></div>
+    <button class="tag-del" title="Remove">×</button>
+    <img class="tag-photo" src="${item.photo}" alt="${escapeHtml(item.name)}">
+    <p class="tag-name">${escapeHtml(item.name)}</p>
+    <div class="tag-meta">
+      <span class="swatch-dot" style="background:${c.hex}"></span>
+      <span class="tag-cat">${escapeHtml(item.category)}</span>
+    </div>
+    ${item.styles && item.styles.length ? `<div class="tag-styles">${item.styles.map(escapeHtml).join(" · ")}</div>` : ""}
+  `;
+  card.querySelector(".tag-del").onclick = async ()=>{
+    if(confirm(`Remove "${item.name}" from your closet? This also drops it from any saved looks.`)){
+      data.items = data.items.filter(i=>i.id!==item.id);
+      data.outfits.forEach(o=>{ o.itemIds = o.itemIds.filter(id=>id!==item.id); });
+      await saveData();
+      render();
+    }
+  };
+  return card;
+}
+
+function renderLooks(content){
+  if(data.outfits.length === 0){
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.innerHTML = data.items.length===0
+      ? "No looks yet.<span>Add a few pieces to your closet first, then build a look.</span>"
+      : "No looks yet.<span>Tap the + button to put together your first outfit, or try the Suggest tab.</span>";
+    content.appendChild(empty);
+    return;
+  }
+
+  data.outfits.slice().reverse().forEach(outfit=>{
+    const occ = OCCASIONS.find(o=>o.key===outfit.occasion) || OCCASIONS[3];
+    const card = document.createElement("div");
+    card.className = "look-card";
+    const itemsInLook = outfit.itemIds.map(id => data.items.find(i=>i.id===id)).filter(Boolean);
+    card.innerHTML = `
+      <div class="look-head">
+        <p class="look-name">${escapeHtml(outfit.name)}</p>
+        <span class="occasion-badge ${occ.cls}">${escapeHtml(occ.label)}</span>
+      </div>
+      <div class="look-strip"></div>
+    `;
+    const strip = card.querySelector(".look-strip");
+    if(itemsInLook.length === 0){
+      strip.innerHTML = `<span style="font-size:12.5px;color:var(--ink-soft)">The pieces in this look have been removed from your closet.</span>`;
+    } else {
+      itemsInLook.forEach(it=>{
+        const wrap = document.createElement("div");
+        wrap.innerHTML = `<img class="look-thumb" src="${it.photo}" alt="${escapeHtml(it.name)}"><div class="look-thumb-name">${escapeHtml(it.name)}</div>`;
+        strip.appendChild(wrap);
+      });
+    }
+    const delBtn = document.createElement("button");
+    delBtn.textContent = "Remove look";
+    delBtn.style.cssText = "margin-top:12px;border-radius:8px;padding:6px 12px;font-size:12px;border:1px solid var(--card-line);background:var(--surface);color:var(--ink-soft);cursor:pointer;";
+    delBtn.onclick = async ()=>{
+      if(confirm(`Remove the look "${outfit.name}"?`)){
+        data.outfits = data.outfits.filter(o=>o.id!==outfit.id);
+        await saveData();
+        render();
+      }
+    };
+    card.appendChild(delBtn);
+    content.appendChild(card);
+  });
+}
+
+function renderSuggest(content){
+  const intro = document.createElement("p");
+  intro.className = "suggest-intro";
+  intro.textContent = "Choose the mood you're dressing for, and I'll pull a look together from what's already in your closet. Tag pieces with a style when you add them so suggestions get sharper over time.";
+  content.appendChild(intro);
+
+  const styleBar = document.createElement("div");
+  styleBar.className = "style-chip-grid";
+  ["Any", ...STYLES].forEach(s=>{
+    const chip = document.createElement("button");
+    chip.className = "chip style-chip" + (suggestStyle===s ? " active" : "");
+    chip.textContent = s;
+    chip.onclick = ()=>{ suggestStyle = s; suggestion = null; render(); };
+    styleBar.appendChild(chip);
+  });
+  content.appendChild(styleBar);
+
+  const btnRow = document.createElement("div");
+  btnRow.className = "suggest-btn-row";
+  const suggestBtn = document.createElement("button");
+  suggestBtn.className = "btn primary";
+  suggestBtn.style.flex = "0 0 auto";
+  suggestBtn.style.padding = "11px 20px";
+  suggestBtn.textContent = suggestion ? "Suggest another" : "Suggest a look";
+  suggestBtn.onclick = ()=>{ suggestion = generateSuggestion(suggestStyle); render(); };
+  btnRow.appendChild(suggestBtn);
+  content.appendChild(btnRow);
+
+  if(data.items.length === 0){
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.innerHTML = "Add a few pieces to your closet first.<span>Suggestions are built from what you've photographed.</span>";
+    content.appendChild(empty);
+    return;
+  }
+
+  if(!suggestion) return;
+
+  if(suggestion.empty){
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.innerHTML = `Nothing fits that mood yet.<span>Try tagging a few pieces as "${suggestStyle}", or choose "Any".</span>`;
+    content.appendChild(empty);
+    return;
+  }
+
+  if(suggestion.fallback){
+    const note = document.createElement("p");
+    note.style.cssText = "font-size:12px;color:var(--ink-soft);margin:-8px 0 14px;";
+    note.textContent = `No pieces tagged "${suggestStyle}" yet — here's a general suggestion instead.`;
+    content.appendChild(note);
+  }
+
+  const slotsWrap = document.createElement("div");
+  slotsWrap.className = "suggest-slots";
+  Object.keys(suggestion.slots).forEach(slotKey=>{
+    const item = suggestion.slots[slotKey];
+    const card = document.createElement("div");
+    card.className = "slot-card";
+    card.innerHTML = `
+      <button class="slot-shuffle" title="Swap this piece">⟳</button>
+      <div class="slot-label">${escapeHtml(slotKey)}</div>
+      <img class="slot-photo" src="${item.photo}" alt="${escapeHtml(item.name)}">
+      <div class="slot-name">${escapeHtml(item.name)}</div>
+    `;
+    card.querySelector(".slot-shuffle").onclick = ()=>{
+      const pool = suggestion.pools[slotKey] || [];
+      if(pool.length > 1){
+        let next;
+        do { next = pool[Math.floor(Math.random()*pool.length)]; } while(next.id === item.id);
+        suggestion.slots[slotKey] = next;
+      }
+      render();
+    };
+    slotsWrap.appendChild(card);
+  });
+  content.appendChild(slotsWrap);
+
+  const saveBox = document.createElement("div");
+  saveBox.className = "save-suggestion";
+  saveBox.innerHTML = `
+    <div class="field">
+      <label>Name this look</label>
+      <input type="text" id="suggestName" value="${escapeHtml(suggestStyle)} look">
+    </div>
+    <div class="field">
+      <label>Occasion</label>
+      <select id="suggestOccasion">
+        ${OCCASIONS.map(o=>`<option value="${o.key}" ${o.key===STYLE_TO_OCCASION[suggestStyle] ? "selected":""}>${o.label}</option>`).join("")}
+      </select>
+    </div>
+    <button class="btn primary" id="saveSuggestionBtn" style="width:100%;">Save this look</button>
+  `;
+  content.appendChild(saveBox);
+  document.getElementById("saveSuggestionBtn").onclick = async ()=>{
+    const name = document.getElementById("suggestName").value.trim() || `${suggestStyle} look`;
+    const occasion = document.getElementById("suggestOccasion").value;
+    const itemIds = Object.values(suggestion.slots).map(i=>i.id);
+    data.outfits.push({ id: uid(), name, occasion, itemIds, createdAt: Date.now() });
+    await saveData();
+    suggestion = null;
+    activeTab = "looks";
+    render();
+  };
+}
+
+function generateSuggestion(style){
+  const byCategory = (cat, pool) => pool.filter(i=>i.category===cat);
+  let pool = style==="Any" ? data.items : data.items.filter(i=>i.styles && i.styles.includes(style));
+  let fallback = false;
+  if(pool.length === 0 && style !== "Any"){
+    pool = data.items;
+    fallback = true;
+    if(pool.length === 0) return { empty:true };
+  }
+  if(pool.length === 0) return { empty:true };
+
+  const dresses = byCategory("Dresses", pool);
+  const tops = byCategory("Tops", pool);
+  const bottoms = byCategory("Bottoms", pool);
+  const shoes = byCategory("Shoes", pool);
+  const outerwear = byCategory("Outerwear", pool);
+  const accessories = byCategory("Accessories", pool);
+
+  const slots = {};
+  const pools = {};
+  const useDress = dresses.length > 0 && (tops.length===0 || bottoms.length===0 || Math.random() < 0.5);
+
+  if(useDress && dresses.length){
+    slots["Dress"] = dresses[Math.floor(Math.random()*dresses.length)];
+    pools["Dress"] = dresses;
+  } else {
+    if(tops.length){ slots["Top"] = tops[Math.floor(Math.random()*tops.length)]; pools["Top"] = tops; }
+    if(bottoms.length){ slots["Bottom"] = bottoms[Math.floor(Math.random()*bottoms.length)]; pools["Bottom"] = bottoms; }
+  }
+  if(shoes.length){ slots["Shoes"] = shoes[Math.floor(Math.random()*shoes.length)]; pools["Shoes"] = shoes; }
+  if(outerwear.length && Math.random() < 0.65){ slots["Outerwear"] = outerwear[Math.floor(Math.random()*outerwear.length)]; pools["Outerwear"] = outerwear; }
+  if(accessories.length && Math.random() < 0.55){ slots["Accessory"] = accessories[Math.floor(Math.random()*accessories.length)]; pools["Accessory"] = accessories; }
+
+  if(Object.keys(slots).length === 0){
+    const fallbackItem = pool[Math.floor(Math.random()*pool.length)];
+    slots[fallbackItem.category] = fallbackItem;
+    pools[fallbackItem.category] = pool;
+  }
+
+  return { slots, pools, fallback, empty:false };
+}
+
+function escapeHtml(s){
+  const d = document.createElement("div");
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+document.querySelectorAll(".tab").forEach(t=>{
+  t.onclick = ()=>{ activeTab = t.dataset.tab; activeCategoryFilter = "All"; activeColorFilter = "All"; render(); };
+});
+
+document.getElementById("fab").onclick = ()=>{
+  if(activeTab === "closet") openAddItemModal();
+  else openCreateLookModal();
+};
+
+function closeModal(){
+  document.getElementById("modalRoot").innerHTML = "";
+  pendingPhoto = null;
+  pendingStyles = [];
+  outfitPicks = [];
+}
+
+function openAddItemModal(){
+  pendingPhoto = null;
+  pendingStyles = [];
+  const root = document.getElementById("modalRoot");
+  root.innerHTML = `
+    <div class="overlay" id="overlay">
+      <div class="modal">
+        <h2>Add a piece</h2>
+        <p class="hint">Photograph the item, then describe it.</p>
+        <div class="photo-drop" id="photoDrop">
+          <div class="cta">Tap to take or choose a photo</div>
+        </div>
+        <input type="file" accept="image/*" capture="environment" id="fileInput" style="display:none">
+        <div class="field">
+          <label>Item name</label>
+          <input type="text" id="itemName" placeholder="Navy wool coat">
+        </div>
+        <div class="field">
+          <label>Category</label>
+          <select id="itemCategory">
+            ${CATEGORIES.map(c=>`<option value="${c}">${c}</option>`).join("")}
+          </select>
+        </div>
+        <div class="field">
+          <label>Color</label>
+          <div class="color-select-row">
+            <span class="swatch-dot" id="colorPreview" style="background:${COLORS[0].hex}"></span>
+            <select id="itemColor" style="flex:1;">
+              ${COLORS.map(c=>`<option value="${c.name}">${c.name}</option>`).join("")}
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Style (optional, pick any that fit)</label>
+          <div class="style-chip-grid" id="styleChips">
+            ${STYLES.map(s=>`<button type="button" class="chip style-chip" data-style="${s}">${s}</button>`).join("")}
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn" id="cancelBtn">Cancel</button>
+          <button class="btn primary" id="saveBtn" disabled>Save piece</button>
+        </div>
+      </div>
+    </div>
+  `;
+  const overlay = document.getElementById("overlay");
+  const photoDrop = document.getElementById("photoDrop");
+  const fileInput = document.getElementById("fileInput");
+  const saveBtn = document.getElementById("saveBtn");
+  const nameInput = document.getElementById("itemName");
+  const colorSelect = document.getElementById("itemColor");
+  const colorPreview = document.getElementById("colorPreview");
+
+  overlay.onclick = (e)=>{ if(e.target === overlay) closeModal(); };
+  document.getElementById("cancelBtn").onclick = closeModal;
+  photoDrop.onclick = ()=> fileInput.click();
+  colorSelect.onchange = ()=>{ colorPreview.style.background = colorOf(colorSelect.value).hex; };
+
+  document.querySelectorAll("#styleChips .style-chip").forEach(chip=>{
+    chip.onclick = ()=>{
+      const s = chip.dataset.style;
+      if(pendingStyles.includes(s)){
+        pendingStyles = pendingStyles.filter(x=>x!==s);
+        chip.classList.remove("active");
+      } else {
+        pendingStyles.push(s);
+        chip.classList.add("active");
+      }
+    };
+  });
+
+  fileInput.onchange = async ()=>{
+    const file = fileInput.files[0];
+    if(!file) return;
+    photoDrop.innerHTML = `<div class="cta">Processing photo…</div>`;
+    try{
+      pendingPhoto = await resizeImage(file, 500, 0.7);
+      photoDrop.innerHTML = `<img src="${pendingPhoto}" alt="Preview">`;
+      updateSaveState();
+    }catch(e){
+      photoDrop.innerHTML = `<div class="cta">Couldn't read that photo. Tap to try again.</div>`;
+    }
+  };
+
+  function updateSaveState(){
+    saveBtn.disabled = !(pendingPhoto && nameInput.value.trim());
+  }
+  nameInput.oninput = updateSaveState;
+
+  saveBtn.onclick = async ()=>{
+    const name = nameInput.value.trim();
+    const category = document.getElementById("itemCategory").value;
+    const color = colorSelect.value;
+    if(!name || !pendingPhoto) return;
+    data.items.push({ id: uid(), name, category, color, styles: [...pendingStyles], photo: pendingPhoto, createdAt: Date.now() });
+    saveBtn.disabled = true;
+    saveBtn.textContent = "Saving…";
+    await saveData();
+    closeModal();
+    render();
+  };
+}
+
+function openCreateLookModal(){
+  outfitPicks = [];
+  const root = document.getElementById("modalRoot");
+  const itemsHtml = data.items.length ? data.items.slice().reverse().map(it=>`
+    <div class="pick-item" data-id="${it.id}">
+      <img src="${it.photo}" alt="${escapeHtml(it.name)}">
+      <div class="n">${escapeHtml(it.name)}</div>
+    </div>
+  `).join("") : `<p style="font-size:13px;color:var(--ink-soft)">Add a few pieces to your closet first.</p>`;
+
+  root.innerHTML = `
+    <div class="overlay" id="overlay">
+      <div class="modal">
+        <h2>Build a look</h2>
+        <p class="hint">Name it, tag the occasion, and choose the pieces that belong together.</p>
+        <div class="field">
+          <label>Look name</label>
+          <input type="text" id="lookName" placeholder="Sunday brunch">
+        </div>
+        <div class="field">
+          <label>Occasion</label>
+          <select id="lookOccasion">
+            ${OCCASIONS.map(o=>`<option value="${o.key}">${o.label}</option>`).join("")}
+          </select>
+        </div>
+        <div class="field">
+          <label>Pieces in this look</label>
+          <div class="item-picker" id="itemPicker">${itemsHtml}</div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn" id="cancelBtn">Cancel</button>
+          <button class="btn primary" id="saveBtn" disabled>Save look</button>
+        </div>
+      </div>
+    </div>
+  `;
+  const overlay = document.getElementById("overlay");
+  overlay.onclick = (e)=>{ if(e.target === overlay) closeModal(); };
+  document.getElementById("cancelBtn").onclick = closeModal;
+
+  const saveBtn = document.getElementById("saveBtn");
+  const nameInput = document.getElementById("lookName");
+
+  document.querySelectorAll(".pick-item").forEach(el=>{
+    el.onclick = ()=>{
+      const id = el.dataset.id;
+      if(outfitPicks.includes(id)){
+        outfitPicks = outfitPicks.filter(x=>x!==id);
+        el.classList.remove("picked");
+      } else {
+        outfitPicks.push(id);
+        el.classList.add("picked");
+      }
+      updateSaveState();
+    };
+  });
+
+  function updateSaveState(){
+    saveBtn.disabled = !(nameInput.value.trim() && outfitPicks.length > 0);
+  }
+  nameInput.oninput = updateSaveState;
+
+  saveBtn.onclick = async ()=>{
+    const name = nameInput.value.trim();
+    const occasion = document.getElementById("lookOccasion").value;
+    if(!name || outfitPicks.length===0) return;
+    data.outfits.push({ id: uid(), name, occasion, itemIds: [...outfitPicks], createdAt: Date.now() });
+    saveBtn.disabled = true;
+    saveBtn.textContent = "Saving…";
+    await saveData();
+    closeModal();
+    render();
+  };
+}
+
+loadData();
+</script>
+</body>
+</html>
